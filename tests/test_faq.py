@@ -3,28 +3,23 @@ import allure
 
 
 from pages.main_page import MainPage
-from locators.main_locators import FAQLocators
 from data import FAQData
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+
 
 class TestFAQ:
 
     @allure.title("Проверка ответов на вопросы на главной странице")
-    @pytest.mark.parametrize(
-        "question_locator, answer_locator, expected_text",
-        [
-            (FAQLocators.FIRST_QUESTION, FAQLocators.FIRST_ANSWER, FAQData.FIRST_ANSWER_TEXT),
-            (FAQLocators.SECOND_QUESTION, FAQLocators.SECOND_ANSWER, FAQData.SECOND_ANSWER_TEXT),
-            (FAQLocators.THIRD_QUESTION, FAQLocators.THIRD_ANSWER, FAQData.THIRD_ANSWER_TEXT),
-            (FAQLocators.FOURTH_QUESTION, FAQLocators.FOURTH_ANSWER, FAQData.FOURTH_ANSWER_TEXT),
-            (FAQLocators.FIFTH_QUESTION, FAQLocators.FIFTH_ANSWER, FAQData.FIFTH_ANSWER_TEXT),
-            (FAQLocators.SIXTH_QUESTION, FAQLocators.SIXTH_ANSWER, FAQData.SIXTH_ANSWER_TEXT),
-            (FAQLocators.SEVENTH_QUESTION, FAQLocators.SEVENTH_ANSWER, FAQData.SEVENTH_ANSWER_TEXT), 
-            (FAQLocators.EIGHTH_QUESTION, FAQLocators.EIGHTH_ANSWER, FAQData.EIGHTH_ANSWER_TEXT),
-        ]
-    )
-    def test_question_answer(self, driver, question_locator, answer_locator, expected_text):
+    @pytest.mark.parametrize("question_num, expected_text", [
+        (1, FAQData.FIRST_ANSWER_TEXT),
+        (2, FAQData.SECOND_ANSWER_TEXT),
+        (3, FAQData.THIRD_ANSWER_TEXT),
+        (4, FAQData.FOURTH_ANSWER_TEXT),
+        (5, FAQData.FIFTH_ANSWER_TEXT),
+        (6, FAQData.SIXTH_ANSWER_TEXT),
+        (7, FAQData.SEVENTH_ANSWER_TEXT),
+        (8, FAQData.EIGHTH_ANSWER_TEXT),
+    ])
+    def test_question_answer(self, driver, question_num, expected_text):
         faq = MainPage(driver)
 
         with allure.step("Принимаем куки"):
@@ -32,10 +27,10 @@ class TestFAQ:
 
 
         with allure.step("Скроллим к вопросам на главной странице"):
-            faq.scroll_to_faq(question_locator)
+            faq.scroll_to_faq(question_num)
 
         with allure.step("Кликаем на вопрос"):
-            faq.click_on_question(question_locator)
+            faq.click_on_question(question_num)
 
         with allure.step("Проверяем, что ответ соответствует вопросу"):
-            assert faq.get_answer_text(answer_locator) == expected_text
+            assert faq.is_answer_visible(question_num) and faq.get_answer_text(question_num) == expected_text
