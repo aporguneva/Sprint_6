@@ -13,7 +13,7 @@ def driver():
     driver = webdriver.Firefox()
     driver.get(Urls.BASE_URL)
 
-    BasePage(driver).accept_cookies()
+
 
     yield driver
     driver.quit()

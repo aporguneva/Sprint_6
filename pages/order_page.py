@@ -3,92 +3,78 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 from locators.order_locators import OrderButton, OrderFormLocators
+from locators.base_locators import BaseLocators
+
 from pages.base_page import BasePage
-from data import Urls, OrderData
 from selenium.webdriver.common.keys import Keys
+
+from urls import Urls
+import allure
 
 
 class OrderPage(BasePage):
-    def __init__(self, driver):
-        super().__init__(driver)
+   
+    with allure.step("Заполняем поле имя"):
+        def fill_name(self, name):
+            self.type(OrderFormLocators.INPUT_NAME, name)
 
-    # метод открывает страницу заказа   
-    def open_order_page(self):
-        self.driver.get(Urls.ORDER_URL)
-        self.wait.until(EC.url_to_be(Urls.ORDER_URL))
+    with allure.step("Заполняем поле фамилия"):
+        def fill_lastname(self, lastname):
+            self.type(OrderFormLocators.INPUT_LASTNAME, lastname)   
 
-    # Заполняем первый шаг формы заказа
-    def fill_name(self, name):
-        self.wait.until(EC.element_to_be_clickable(
-            OrderFormLocators.INPUT_NAME)).send_keys(name)
+    with allure.step("Заполняем поле адресс"):
+        def fill_address(self, address):
+            self.type(OrderFormLocators.INPUT_ADDRESS, address)
 
-    def fill_lastname(self, lastname):
-        self.wait.until(EC.element_to_be_clickable(
-            OrderFormLocators.INPUT_LASTNAME)).send_keys(lastname)
+    with allure.step("Заполняем поле"):
+        def fill_metro(self, station):
+            self.click(OrderFormLocators.INPUT_METRO)
+            
+            self.click(OrderFormLocators.METRO_OPTION(station))
 
-    def fill_address(self, address):
-        self.wait.until(EC.element_to_be_clickable(
-            OrderFormLocators.INPUT_ADDRESS)).send_keys(address)
+    with allure.step("Заполняем поле телефон"):        
+        def fill_phone(self, phone):
+            self.type(OrderFormLocators.INPUT_PHONE, phone)
 
-    def fill_metro(self, station):
-        self.wait.until(EC.element_to_be_clickable(OrderFormLocators.INPUT_METRO)).click()
-
-        # выбор станции через lambda
-        self.wait.until(
-            EC.element_to_be_clickable(OrderFormLocators.METRO_OPTION(station))
-        ).click()
+    with allure.step("Кликаем на кнопку далее и ожидаем второй шаг"):        
+        def click_next_button(self): #кликаем на кнопку далее и ожидаем второй шаг
+            self.click(OrderButton.ORDER_BUTTON_NEXT)
         
-    def fill_phone(self, phone):
-        self.wait.until(EC.element_to_be_clickable(
-            OrderFormLocators.INPUT_PHONE)).send_keys(phone)
-        
-    def click_next_button(self): #кликаем на кнопку далее и ожидаем второй шаг
-        self.wait.until(EC.element_to_be_clickable(
-            OrderButton.ORDER_BUTTON_NEXT)).click()
-        
-        self.wait.until(EC.visibility_of_element_located(
-            OrderFormLocators.INPUT_DATE))
+            self.find(OrderFormLocators.INPUT_DATE)
 
-    # Заполняем второй шаг формы заказа
-    def fill_date(self, date):
-        self.wait.until(EC.element_to_be_clickable(
-        OrderFormLocators.INPUT_DATE)).send_keys(date + Keys.ESCAPE)
+    with allure.step("Заполняем поле дата"):  
+        def fill_date(self, date):
+            self.type(OrderFormLocators.INPUT_DATE, date + Keys.ESCAPE)
+    
+    with allure.step("Заполняем поле период аренды"):
+        def select_rental_period(self, index): #кликаем на поле срок аренды и выбираем срок аренды
+            self.click(OrderFormLocators.RENTAL_PERIOD)
+            self.click(OrderFormLocators.RENTAL_OPTION_BY_INDEX(index))
 
-    def select_rental_period(self, index): #кликаем на поле срок аренды и выбираем срок аренды
-        self.wait.until(EC.element_to_be_clickable(
-            OrderFormLocators.RENTAL_PERIOD)).click()
-        self.wait.until(
-            EC.element_to_be_clickable(
-                OrderFormLocators.RENTAL_OPTION_BY_INDEX(index))
-        ).click()
+    with allure.step("Клик по кнопке Заказать и ждем появления модального окна с кнопкой Да"):
+        def click_order_button(self):
+            self.click(OrderButton.ORDER_BUTTON_MIDDLE)
+            self.find(OrderButton.ORDER_BUTTON_CONFIRM)
 
-    def click_order_button(self):
-        self.wait.until( EC.element_to_be_clickable(
-            OrderButton.ORDER_BUTTON_MIDDLE) ).click()
+    with allure.step("Клик по кнопке Заказать"):    
+        def confirm_order(self):
+            self.click(OrderButton.ORDER_BUTTON_CONFIRM)
 
-    # ждем появления модального окна с кнопкой "Да"
-        self.wait.until(EC.visibility_of_element_located(
-            OrderButton.ORDER_BUTTON_CONFIRM))
-        
-    def confirm_order(self):
-        self.wait.until(EC.element_to_be_clickable(
-            OrderButton.ORDER_BUTTON_CONFIRM)).click()
+    with allure.step("Общий метод оформления заказа"):      
+        def make_order(self, order_data):
+            #Перевый шаг
+            self.fill_name(order_data["name"])
+            self.fill_lastname(order_data["lastname"])
+            self.fill_address(order_data["address"])
+            self.fill_metro(order_data["metro"])
+            self.fill_phone(order_data["phone"])
+            self.click_next_button()
 
-    #общий метод оформления заказа
-    def make_order(self, order_data):
-        #Перевый шаг
-        self.fill_name(order_data["name"])
-        self.fill_lastname(order_data["lastname"])
-        self.fill_address(order_data["address"])
-        self.fill_metro(order_data["metro"])
-        self.fill_phone(order_data["phone"])
-        self.click_next_button()
-
-        #Второй шаг
-        self.fill_date(order_data["date"])
-        self.select_rental_period(order_data["rental_index"])
-        self.click_order_button()
-        self.confirm_order()
+            #Второй шаг
+            self.fill_date(order_data["date"])
+            self.select_rental_period(order_data["rental_index"])
+            self.click_order_button()
+            self.confirm_order()
 
     
 
